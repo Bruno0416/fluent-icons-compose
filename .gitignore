@@ -1,0 +1,25 @@
+# Gradle / Kotlin
+.gradle/
+.kotlin/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local machine configuration (sdk.dir); never committed
+local.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Generator download cache (scripts/build/) and Python bytecode
+__pycache__/
+*.pyc
+
+# Local tool state
+.DS_Store
+.impeccable/
+.serena/
+
+# Release staging (scripts/package_release.sh)
+dist/
