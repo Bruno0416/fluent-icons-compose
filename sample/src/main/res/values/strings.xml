@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_name">Fluent icons sample</string>
+    <string name="favourite">Favourite</string>
+    <string name="unfavourite">Remove favourite</string>
+    <string name="back">Back</string>
+    <string name="rtl_preview">Right-to-left preview</string>
+    <string name="usage_title">Usage</string>
+    <string name="catalogue_title">Catalogue</string>
+</resources>
