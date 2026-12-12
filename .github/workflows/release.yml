@@ -1,0 +1,121 @@
+name: Release
+
+# Manual release build (docs/release.md). Builds and verifies the release AAR, writes SHA256SUMS
+# and version metadata, and uploads them as a workflow artifact. It never publishes to Maven
+# Central or any other repository. With `draft_release: true` it additionally creates a DRAFT
+# GitHub release (the only job with `contents: write`); publishing the draft stays a manual step.
+# Gated by CI_ENABLED like every workflow (docs/reenable-ci.md).
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, SemVer without a leading v (must equal VERSION_NAME in gradle.properties)"
+        required: true
+        type: string
+      draft_release:
+        description: "Also create a draft GitHub release from the built artifacts"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build release artifacts
+    if: vars.CI_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate version
+        id: version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          semver='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
+          [[ "$VERSION" =~ $semver ]] || { echo "::error::'$VERSION' is not SemVer 2.0.0"; exit 1; }
+          declared="$(sed -n 's/^VERSION_NAME=//p' gradle.properties)"
+          [ "$declared" = "$VERSION" ] || { echo "::error::input $VERSION != VERSION_NAME $declared"; exit 1; }
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
+
+      - name: Full preflight (same checks as CI)
+        run: |
+          python -m pip install --disable-pip-version-check --require-hashes -r scripts/requirements-ci.txt
+          bash scripts/preflight.sh
+
+      - name: Assemble dist/
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          COMMIT: ${{ github.sha }}
+        run: bash scripts/package_release.sh "$VERSION" "$COMMIT"
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fluent-icons-${{ steps.version.outputs.version }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  draft-release:
+    name: Create draft GitHub release
+    needs: build
+    if: vars.CI_ENABLED == 'true' && inputs.draft_release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download artifacts of this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: gh run download "$RUN_ID" --name "fluent-icons-$VERSION" --dir dist
+
+      - name: Verify checksums
+        working-directory: dist
+        run: sha256sum --check SHA256SUMS
+
+      - name: Create draft release (never published by automation)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          gh release create "v$VERSION" dist/* --draft --target "$COMMIT" \
+            --title "fluent-icons $VERSION" --notes "Draft. See CHANGELOG.md; verify SHA256SUMS before publishing."

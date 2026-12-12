@@ -1,0 +1,84 @@
+name: CI
+
+# Every job is gated by the repository variable CI_ENABLED. While Actions are suspended
+# (CI_ENABLED unset or "false") the jobs are skipped, and a skipped job is never evidence:
+# run `scripts/preflight.sh` locally instead. Re-enabling: docs/reenable-ci.md.
+# The job steps call the same script as local preflight, so CI and local checks cannot drift.
+
+on:
+  push:
+    branches: [main, candidate]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  static:
+    name: Static checks (generator, docs, workflows)
+    if: vars.CI_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install PyYAML (pinned, hash-checked)
+        run: python -m pip install --disable-pip-version-check --require-hashes -r scripts/requirements-ci.txt
+
+      - name: Generator drift, generator tests, docs links, workflow policy
+        run: bash scripts/preflight.sh static
+
+  android:
+    name: Build, unit tests, lint, API check, dependency locks
+    if: vars.CI_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      - name: Gradle checks
+        run: bash scripts/preflight.sh android
+
+      - name: Upload reports
+        if: always() && vars.CI_ENABLED == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports-${{ github.run_id }}
+          path: |
+            library/build/reports/
+            library/build/test-results/
+            sample/build/reports/
+          if-no-files-found: warn
+          retention-days: 14
