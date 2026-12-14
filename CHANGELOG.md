@@ -6,7 +6,7 @@ All notable changes are recorded here. The format follows
 
 ## [Unreleased]
 
-## [0.1.0] — not released yet
+## [0.1.0] — 2026-12-14
 
 First standalone and first public version, extracted from an app project without API changes.
 Date it when the release is cut (see [docs/release.md](docs/release.md)).
