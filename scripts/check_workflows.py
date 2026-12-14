@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 Bruno0416
+# SPDX-License-Identifier: Apache-2.0
 """Static policy check of .github/workflows/*.yml (needs PyYAML, see scripts/requirements-ci.txt).
 
 Enforces: valid YAML; top-level `permissions` with no write scope; every job gated by

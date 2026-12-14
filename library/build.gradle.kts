@@ -1,3 +1,6 @@
+// Copyright 2026 Bruno0416
+// SPDX-License-Identifier: Apache-2.0
+
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)

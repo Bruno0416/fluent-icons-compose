@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 Bruno0416
+# SPDX-License-Identifier: Apache-2.0
 """Check that every relative Markdown link (and #anchor) in the repository resolves.
 
 Usage: python3 -I scripts/check_docs.py      (stdlib only; external http(s) links are not fetched)

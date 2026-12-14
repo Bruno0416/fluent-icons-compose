@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 Bruno0416
+# SPDX-License-Identifier: Apache-2.0
 """Dump or check the JVM-visible API of the release AAR (library/api/fluent-icons.api).
 
 Why: neither org.jetbrains.kotlinx.binary-compatibility-validator 0.18.1 nor Kotlin 2.4.21's built-in

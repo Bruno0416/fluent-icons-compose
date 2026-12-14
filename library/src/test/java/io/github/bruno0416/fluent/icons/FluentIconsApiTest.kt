@@ -1,3 +1,6 @@
+// Copyright 2026 Bruno0416
+// SPDX-License-Identifier: Apache-2.0
+
 package io.github.bruno0416.fluent.icons
 
 import androidx.compose.ui.graphics.Color

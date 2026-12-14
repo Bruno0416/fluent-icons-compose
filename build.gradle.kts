@@ -1,3 +1,6 @@
+// Copyright 2026 Bruno0416
+// SPDX-License-Identifier: Apache-2.0
+
 buildscript {
     // Locks the plugin classpath (AGP, Kotlin) in buildscript-gradle.lockfile.
     configurations.classpath { resolutionStrategy.activateDependencyLocking() }

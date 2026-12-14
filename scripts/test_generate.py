@@ -1,3 +1,5 @@
+# Copyright 2026 Bruno0416
+# SPDX-License-Identifier: Apache-2.0
 """Tests of scripts/generate.py (stdlib unittest).
 
 Run from the repository root:

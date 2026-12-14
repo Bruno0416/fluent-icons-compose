@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Copyright 2026 Bruno0416
+# SPDX-License-Identifier: Apache-2.0
 # Runs every CI check locally, in the same order and with the same commands as .github/workflows.
 # Usage: scripts/preflight.sh [all|static|android]   (default: all)
 # Prints PASS/FAIL per check and exits non-zero on the first failure. Needs: python3 (stdlib; PyYAML
