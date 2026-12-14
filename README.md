@@ -1,60 +1,86 @@
 # fluent-icons-compose
 
-Microsoft [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) as Jetpack
-Compose `ImageVector`s for Android: 292 curated glyphs, each in a **regular** (outline) and a
-**filled** style. Vectors are generated from the official 24dp SVGs at a
-pinned upstream commit, built lazily on first access and cached. No resources, no fonts, no
-reflection; R8 removes every icon the app never reads.
+Microsoft [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) as typed
+Jetpack Compose `ImageVector`s for Android. The library bundles 292 curated glyphs, each in a
+**Regular** (outline) and a **Filled** style, generated from the official 24dp SVGs at a pinned
+upstream commit.
 
-The library was extracted from an app project into this standalone repository. It has no runtime
-dependency other than Compose UI/Foundation.
+This is an independent project. It is not affiliated with or endorsed by Microsoft.
+
+## Features
+
+- Typed access: `FluentIcons.Regular.ArrowLeft`, `FluentIcons.Filled.Heart`. A misspelt name is a
+  compile error; there is no string lookup.
+- Lazy and cached: each vector is built on first access and reused afterwards.
+- No resources, fonts or reflection. The only runtime dependencies are Compose UI and Foundation.
+- Tintable: every path uses a solid fill, so `Icon` applies `LocalContentColor` or its `tint`.
+- RTL aware: directional glyphs (arrows, chevrons, back/forward, undo/redo, send, …) set
+  `autoMirror = true` and flip in right-to-left layouts.
+- `IconPair` and `FluentIcons.pick` for controls that switch between Regular and Filled.
+- `FluentIconCatalogScreen`, a developer grid of every bundled icon in both styles.
+- Reproducible generation: a Python (stdlib only) generator with a drift check, and an API dump
+  checked on every build.
+
+## Platform and requirements
 
 | | |
 |---|---|
-| Coordinates | `io.github.bruno0416:fluent-icons` (version `0.1.0`, see `gradle.properties`) |
+| Platform | Android only (`com.android.library`). There is no Kotlin Multiplatform, desktop or iOS target. |
+| Coordinates | `io.github.bruno0416:fluent-icons`, version `0.1.0` |
 | Package | `io.github.bruno0416.fluent.icons` |
 | minSdk / compileSdk | 23 / 37 |
-| Built with | AGP 9.4.1, Kotlin 2.4.21 (built into AGP), Compose UI 1.12.1, Gradle 9.6.1, JDK 21 |
-| Status | Pre-1.0. Not published to any Maven repository yet. |
+| Built with | Android Gradle Plugin 9.4.1, Kotlin 2.4.21 (built into AGP), Compose UI 1.12.1, Gradle 9.6.1 (wrapper), JDK 21 |
+| Consumer needs | Compose enabled in the consuming module, the same AGP version as this build |
+
+The library depends on `androidx.compose.ui:ui`, `ui-graphics`, `ui-tooling-preview` and
+`androidx.compose.foundation:foundation`. It does not depend on Material 3; use
+`androidx.compose.material3.Icon` (or `Image`) from your own dependencies.
 
 ## Installation
 
-There is no Maven publication yet. Consume the source with a **Gradle composite build**, pinned to a
-commit through a git submodule (or any checkout you control).
+The library is **not published to Maven Central, JitPack or any other repository**. Use it from
+source as a Gradle composite build, pinned to a reviewed commit or tag.
 
-```sh
-git submodule add <this-repository-url> third_party/fluent-icons-compose
-git -C third_party/fluent-icons-compose checkout <commit-sha>   # pin an exact, reviewed SHA
-git add .gitmodules third_party/fluent-icons-compose
-```
+1. Check out the repository at a fixed revision inside your project, for example with a plain
+   clone (a git submodule works the same way):
 
-`settings.gradle.kts` of the consuming build:
+   ```sh
+   git clone https://github.com/Bruno0416/fluent-icons-compose.git third_party/fluent-icons-compose
+   git -C third_party/fluent-icons-compose checkout --detach <commit-sha>
+   ```
 
-```kotlin
-includeBuild("third_party/fluent-icons-compose")
-```
+2. Include the build in your `settings.gradle.kts`:
 
-Module `build.gradle.kts`:
+   ```kotlin
+   includeBuild("third_party/fluent-icons-compose")
+   ```
 
-```kotlin
-dependencies {
-    implementation("io.github.bruno0416:fluent-icons:0.1.0")
-}
-```
+3. Depend on the library in your module's `build.gradle.kts`:
 
-Gradle substitutes that coordinate with the included project `:fluent-icons` automatically (the
-project's `group` is `io.github.bruno0416` and its name is `fluent-icons`); the version string is
-ignored for included builds. Requirements for the consumer:
+   ```kotlin
+   dependencies {
+       implementation("io.github.bruno0416:fluent-icons:0.1.0")
+   }
+   ```
 
-- **Same AGP and Kotlin versions** as `gradle/libs.versions.toml` here (a composite build shares one
-  plugin classpath). Bump both builds together.
-- Compose enabled in the consuming module. The library ships no `material3` dependency; use
-  `androidx.compose.material3.Icon` (or `Image`) from your own dependencies.
-- Only the `:fluent-icons` project is substituted; the `:sample` app is never pulled in.
+Gradle substitutes that coordinate with the included project `:fluent-icons`, whose `group` is
+`io.github.bruno0416` and whose project name is `fluent-icons`. With an included build the version
+string is not used for resolution. Only `:fluent-icons` is substituted; the `:sample` app is never
+pulled into your build.
+
+Notes:
+
+- A composite build shares the Android Gradle Plugin across builds. Keep AGP (and therefore the
+  built-in Kotlin) at the version in [gradle/libs.versions.toml](gradle/libs.versions.toml), or
+  update both builds together.
+- The included build uses its own settings, version catalog and dependency lockfiles.
+- Pin a full commit SHA and review the diff before moving the pin.
 
 ## Usage
 
 ```kotlin
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import io.github.bruno0416.fluent.icons.FluentIcons
 import io.github.bruno0416.fluent.icons.IconPair
 
@@ -67,59 +93,103 @@ fun Toolbar(onBack: () -> Unit, favourite: Boolean, onFavourite: () -> Unit) {
         }
         IconButton(onClick = onFavourite) {
             Icon(
-                imageVector = FluentIcons.pick(favourite, FluentIcons.Regular.Heart, FluentIcons.Filled.Heart),
-                contentDescription = stringResource(if (favourite) R.string.unfavourite else R.string.favourite),
+                imageVector = FluentIcons.pick(
+                    selected = favourite,
+                    regular = FluentIcons.Regular.Heart,
+                    filled = FluentIcons.Filled.Heart,
+                ),
+                contentDescription = stringResource(
+                    if (favourite) R.string.unfavourite else R.string.favourite,
+                ),
             )
         }
     }
 }
 
-// A pair declared once, resolved by state. Declaring it builds nothing.
+// A pair declared once and resolved by state. Declaring it builds no vector.
 val Favourite = IconPair({ FluentIcons.Regular.Heart }, { FluentIcons.Filled.Heart })
-Icon(Favourite.resolve(selected), contentDescription = null)
 
-// Glyph without a filled variant: both states use the same vector.
+@Composable
+fun FavouriteIcon(selected: Boolean) {
+    Icon(Favourite.resolve(selected), contentDescription = null)
+}
+
+// The same glyph for both states (for example a glyph without a filled variant).
 val Settings = IconPair.same { FluentIcons.Regular.Settings }
+```
+
+Sizing and tinting:
+
+```kotlin
+Icon(
+    imageVector = FluentIcons.Filled.Star,
+    contentDescription = null,
+    modifier = Modifier.size(FluentIcons.Size.Large), // 32.dp
+    tint = MaterialTheme.colorScheme.primary,
+)
+
+Image(
+    imageVector = FluentIcons.Regular.Search,
+    contentDescription = null,
+    colorFilter = ColorFilter.tint(Color.Gray),
+)
 ```
 
 ### API
 
 | Symbol | Purpose |
 |---|---|
-| `FluentIcons.Regular.<Name>` / `FluentIcons.Filled.<Name>` | The icons (`RegularIcons`, `FilledIcons` objects), `ImageVector`, PascalCase of the upstream id (`arrow_left` → `ArrowLeft`; ids starting with a digit get an `Icon` prefix). |
+| `FluentIcons.Regular.<Name>` / `FluentIcons.Filled.<Name>` | The icons (`RegularIcons`, `FilledIcons` objects), each an `ImageVector`. |
 | `FluentIcons.pick(selected, regular, filled)` | `filled` when `selected`, else `regular`. No animation. |
-| `IconPair(regular, filled)`, `.regular`, `.filled`, `.resolve(selected)`, `IconPair.same(icon)` | Lazy regular/filled pair for selectable controls. |
+| `IconPair(regular, filled)`, `.regular`, `.filled`, `.resolve(selected)`, `IconPair.same(icon)` | Lazy Regular/Filled pair for selectable controls. |
 | `FluentIcons.Size.{Small, Medium, Default, Large, ExtraLarge}` | 16 / 20 / 24 / 32 / 48 dp. |
 | `@Composable FluentIconCatalogScreen(modifier)` | Developer catalogue grid (all icons, both styles, RTL markers). |
 
-Full reference and stability rules: [docs/api.md](docs/api.md). The list of bundled icons is
-[scripts/icons.txt](scripts/icons.txt); the sample app and `FluentIconCatalogScreen` show them all.
+Full reference and stability rules: [docs/api.md](docs/api.md). The authoritative JVM view of the
+public API is [library/api/fluent-icons.api](library/api/fluent-icons.api).
 
-### Variants, size, tint, accessibility, RTL
+## Catalogue
 
-- **Variants**: regular for the resting state, filled for selected/active. Every bundled glyph has
-  both today; if a future manifest entry has no 24dp filled SVG upstream, the generator emits it
-  only under `FluentIcons.Regular` (use `IconPair.same`).
-- **Size**: every vector is authored at 24×24dp on a 24×24 viewport. Resize with
-  `Modifier.size(FluentIcons.Size.Large)` (or any `Dp`); the vector scales without loss.
-- **Tint**: paths use a solid black fill and no strokes, so `Icon` tints the whole glyph with
-  `LocalContentColor` (or its `tint` argument). With `Image`, pass `colorFilter = ColorFilter.tint(...)`.
-- **Accessibility**: pass a localized `contentDescription` for actionable icons; `null` for
-  decorative ones next to a text label. Icons carry no built-in description.
-- **RTL**: directional glyphs (left/right, back/forward, previous/next, undo/redo, reply, send,
-  sign in/out, open, text indent/wrap, turn/curve arrows) set `autoMirror = true` and flip in RTL
-  layouts. Alignment, compass and sort glyphs never mirror. The rule is documented in
-  [docs/generation.md](docs/generation.md#rtl-mirroring).
+- The bundled icons are listed, grouped by purpose, in [scripts/icons.txt](scripts/icons.txt).
+  Every entry currently has both a Regular and a Filled variant (292 each).
+- Names are derived, never chosen: the upstream folder `Arrow Left` becomes the manifest id
+  `arrow_left` and the Kotlin name `ArrowLeft`. Ids starting with a digit get an `Icon` prefix.
+- Every vector is 24×24dp on a 24×24 viewport, named `Fluent.Regular.<Name>` or
+  `Fluent.Filled.<Name>`. Resize with `Modifier.size(...)`; the vector scales without loss.
+- Mirroring rule: left/right, back/forward, previous/next, undo/redo, reply, send, sign in/out,
+  open, text indent/wrap and turn/curve arrows mirror; alignment, compass and sort glyphs never do
+  ([docs/generation.md](docs/generation.md#rtl-mirroring)).
+- Browse them with the sample app or `FluentIconCatalogScreen`.
+- Accessibility: icons carry no built-in description. Pass a localized `contentDescription` for
+  actionable icons and `null` for decorative ones next to a text label.
+
+## Size considerations
+
+- `RegularIcons` and `FilledIcons` hold one cached property and one private builder function per
+  icon. Path data is stored as strings and parsed only when an icon is first read.
+- With R8 enabled in the consuming app's release build, unreferenced icon properties and builders
+  are removed, so the app keeps only the icons it uses. The library needs no keep rules
+  (`consumer-rules.pro` is empty).
+- Builds without R8 (typically debug) contain the code and path strings of all 584 vectors. The
+  release AAR is about 370 KB.
+- `FluentIconCatalogScreen` and the internal catalogue reference every icon. Calling the screen
+  from release code keeps all icons; use it only in debug or preview code.
 
 ## Sample app
 
-`sample/` (`io.github.bruno0416.fluent.icons.sample`, minSdk 24 because of Material 3 1.5) shows the
-API in use, an RTL switch and the full catalogue: `./gradlew :sample:installDebug`.
+[`sample/`](sample/) (`io.github.bruno0416.fluent.icons.sample`, minSdk 24 because of Material 3
+1.5) shows the API in use, an RTL switch and the full catalogue:
 
-## Generation
+```sh
+./gradlew :sample:assembleDebug
+./gradlew :sample:installDebug   # with a device or emulator attached
+```
+
+## Generating the icon sources
 
 `RegularIcons.kt`, `FilledIcons.kt` and `FluentIconCatalog.kt` are generated by
-`scripts/generate.py` (Python stdlib) from `scripts/icons.txt` and must not be edited by hand.
+[scripts/generate.py](scripts/generate.py) (Python 3.11+, stdlib only) from
+[scripts/icons.txt](scripts/icons.txt). Do not edit them by hand.
 
 ```sh
 python3 -I scripts/generate.py            # download pinned SVGs (cached in scripts/build/) and regenerate
@@ -127,27 +197,46 @@ python3 -I scripts/generate.py --check    # fail if the committed sources drift
 python3 -I scripts/generate.py --offline  # use the cache only
 ```
 
-Adding an icon, bumping the upstream revision and the safety checks: [docs/generation.md](docs/generation.md).
+The generator downloads SVGs from one pinned commit of `microsoft/fluentui-system-icons`, accepts
+only `<path>` elements on a 24×24 viewBox and validates path data against a strict character
+whitelist. Adding an icon, bumping the upstream revision and the safety checks are described in
+[docs/generation.md](docs/generation.md).
 
 ## Development
 
+Requirements: JDK 21, an Android SDK with platform 37 (`ANDROID_HOME` or a `local.properties` with
+`sdk.dir=...`, which is gitignored), Python 3.11+. PyYAML (see
+[scripts/requirements-ci.txt](scripts/requirements-ci.txt)) and `actionlint` are used by the
+workflow checks; `actionlint` is optional.
+
 ```sh
-scripts/preflight.sh            # every CI check, locally (static + Android)
-./gradlew :fluent-icons:testDebugUnitTest :fluent-icons:apiCheck
+./gradlew :fluent-icons:testDebugUnitTest      # JVM unit tests
+./gradlew :fluent-icons:lintDebug              # Android lint
+./gradlew :fluent-icons:assembleRelease        # release AAR
+./gradlew :fluent-icons:apiCheck               # public API against library/api/fluent-icons.api
+./gradlew resolveAndLockAll                    # verify the dependency lockfiles
+scripts/preflight.sh                           # all of the above plus generator, docs and workflow checks
 ```
 
-GitHub Actions are suspended for this repository (`CI_ENABLED=false`): local preflight is the
-gate. Architecture: [docs/architecture.md](docs/architecture.md) · tests:
-[docs/testing.md](docs/testing.md) · CI/CD: [docs/ci-cd.md](docs/ci-cd.md) · releases:
-[docs/release.md](docs/release.md) · re-enabling CI: [docs/reenable-ci.md](docs/reenable-ci.md).
+The GitHub Actions workflows run only when the repository variable `CI_ENABLED` is `true`; the local
+`scripts/preflight.sh` runs the same checks. More detail:
+[architecture](docs/architecture.md), [testing](docs/testing.md), [CI/CD](docs/ci-cd.md),
+[release](docs/release.md).
 
-## Licences
+## License
 
-- Icons: MIT, (c) Microsoft Corporation — [LICENSES/FluentUISystemIcons-MIT.txt](LICENSES/FluentUISystemIcons-MIT.txt)
-  and [LICENSES/NOTICE](LICENSES/NOTICE). The text ships in the AAR as
-  `assets/licenses/fluent-ui-system-icons-LICENSE.txt`; apps must list it in their notices.
-- This project's own code: **no licence chosen yet — private, all rights reserved** until the owner
-  decides. See [LICENSES/README.md](LICENSES/README.md).
+- The project's own code (library implementation, sample app, build scripts, generator and
+  scripts, documentation) is licensed under the [Apache License 2.0](LICENSE). See
+  [NOTICE](NOTICE).
+- The icon path data in the generated files (`RegularIcons.kt`, `FilledIcons.kt`,
+  `FluentIconCatalog.kt`) is derived from the
+  [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons),
+  Copyright (c) 2020 Microsoft Corporation, and stays under the
+  [MIT License](LICENSES/FluentUISystemIcons-MIT.txt).
+- The MIT text ships in the AAR as `assets/licenses/fluent-ui-system-icons-LICENSE.txt`. Apps that
+  use the library must reproduce it in their open-source notices.
+
+Details per file: [LICENSES/README.md](LICENSES/README.md).
 
 ## Contributing
 
