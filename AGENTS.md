@@ -40,8 +40,10 @@ If two levels conflict, stop, report it and fix the lower one in the same change
 - **Never weaken a gate** (test, lint, API check, generator check, lock verification) to get green.
 - **Evidence or it did not happen.** Report checks as PASS / FAIL / BLOCKED / NOT APPLICABLE with
   the exact command and its output.
-- **Licences.** Fluent icons are MIT (keep `LICENSES/` and the AAR asset). The project's own code has
-  no licence yet (all rights reserved); never add one without the owner.
+- **Licences.** The project's own code is Apache-2.0 (`LICENSE`, `NOTICE`); new hand-written
+  sources start with `SPDX-License-Identifier: Apache-2.0`. Fluent icon data is MIT, (c) Microsoft:
+  the generated files keep `SPDX-License-Identifier: MIT` and are never relicensed; keep
+  `LICENSES/` and the AAR asset. See [LICENSES/README.md](LICENSES/README.md).
 - Conventional Commits, English for code and docs, short-lived branches (see
   [.agents/rules/release.md](.agents/rules/release.md)).
 

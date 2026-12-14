@@ -28,8 +28,9 @@ bumps the minor version and is flagged in the CHANGELOG.
    scripts/package_release.sh x.y.z "$(git rev-parse HEAD)"
    (cd dist && sha256sum --check SHA256SUMS)
    ```
-   `dist/` contains `fluent-icons-x.y.z.aar`, `fluent-icons-x.y.z.api`, the Fluent licence and
-   NOTICE, `version.json` (coordinates, commit, upstream revision, AGP/Kotlin/Compose versions) and
+   `dist/` contains `fluent-icons-x.y.z.aar`, `fluent-icons-x.y.z.api`, the project's `LICENSE`
+   (Apache-2.0) and `NOTICE`, the Fluent MIT licence and its notice (`NOTICE-FluentUISystemIcons`),
+   `version.json` (coordinates, commit, upstream revision, AGP/Kotlin/Compose versions) and
    `SHA256SUMS`.
 3. With CI enabled: run the **Release** workflow on `main` with `version=x.y.z`
    (`draft_release=true` to get a draft GitHub release). Review the draft, its checksums and notes;

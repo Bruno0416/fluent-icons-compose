@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Copyright 2026 Bruno0416
+# SPDX-License-Identifier: Apache-2.0
 # Collects the release AAR, licences and version metadata into dist/ and writes SHA256SUMS.
 # Usage: scripts/package_release.sh <version> <commit-sha>
 # Requires a prior `./gradlew :fluent-icons:assembleRelease` (scripts/preflight.sh runs it).
@@ -17,7 +19,8 @@ aar="library/build/outputs/aar/fluent-icons-release.aar"
 
 rm -rf dist && mkdir -p dist
 cp "$aar" "dist/fluent-icons-$version.aar"
-cp LICENSES/FluentUISystemIcons-MIT.txt LICENSES/NOTICE dist/
+cp LICENSE NOTICE LICENSES/FluentUISystemIcons-MIT.txt dist/
+cp LICENSES/NOTICE dist/NOTICE-FluentUISystemIcons
 cp library/api/fluent-icons.api "dist/fluent-icons-$version.api"
 
 toml() { sed -n "s/^$1 = \"\(.*\)\"/\1/p" gradle/libs.versions.toml; }
