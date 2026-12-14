@@ -2,8 +2,13 @@
 
 ## Reporting
 
-Report suspected vulnerabilities privately to the repository owner (GitHub private vulnerability
-reporting once the repository is hosted, otherwise directly). Do not open a public issue.
+Report suspected vulnerabilities privately, through GitHub private vulnerability reporting
+(Security tab → "Report a vulnerability") or by email to brunomcalderonv@gmail.com. Do not open a
+public issue. Include the affected commit, the steps to reproduce and the impact you expect.
+
+## Supported versions
+
+Only the latest commit on `main` (currently version 0.1.0) receives fixes.
 
 ## Scope and measures
 

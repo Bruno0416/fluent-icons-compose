@@ -1,7 +1,10 @@
 # Contributing
 
-This is a private project; the code has no open-source licence yet (see
-[LICENSES/README.md](LICENSES/README.md)). The notes below describe how changes are made.
+Contributions are welcome. The project's own code is licensed under the
+[Apache License 2.0](LICENSE); unless you state otherwise, a contribution you submit is licensed
+under the same terms (section 5 of the licence). Icon path data comes only from the upstream
+Fluent UI System Icons and stays MIT (see [LICENSES/README.md](LICENSES/README.md)); never add icon
+artwork from any other source. The notes below describe how changes are made.
 
 ## Setup
 
@@ -27,4 +30,6 @@ This is a private project; the code has no open-source licence yet (see
 
 - Kotlin official code style, explicit API mode (`public` is mandatory on API declarations).
 - Python: stdlib only, run with `python3 -I`; external data (SVGs) is untrusted and only parsed.
+- New hand-written source files start with `// SPDX-License-Identifier: Apache-2.0` (`#` in
+  scripts). Generated files keep the `SPDX-License-Identifier: MIT` header emitted by the generator.
 - No speculative abstractions; no new runtime dependency without a written reason.
