@@ -8,7 +8,8 @@ All notable changes are recorded here. The format follows
 
 ## [0.1.0] — not released yet
 
-First standalone version, extracted from an app project without API changes.
+First standalone and first public version, extracted from an app project without API changes.
+Date it when the release is cut (see [docs/release.md](docs/release.md)).
 
 ### Added
 
@@ -18,3 +19,6 @@ First standalone version, extracted from an app project without API changes.
 - Generator `scripts/generate.py` with `--check` / `--offline`, determinism tests.
 - API dump (`library/api/fluent-icons.api`) checked by `:fluent-icons:apiCheck`.
 - Dependency locking, sample app, local preflight, gated CI and draft-only release workflows.
+- Apache-2.0 licence (`LICENSE`, `NOTICE`) for the project's own code; SPDX identifiers in
+  sources. Generated icon files declare `SPDX-License-Identifier: MIT` (Microsoft Fluent UI System
+  Icons data, not relicensed).
